@@ -1,0 +1,16 @@
+{
+  "name": "hora-da-agua",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "web": "rm -rf www && mkdir -p www && cp -r index.html app.js sw.js manifest.webmanifest icons www/",
+    "sync": "npm run web && npx cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1"
+  }
+}

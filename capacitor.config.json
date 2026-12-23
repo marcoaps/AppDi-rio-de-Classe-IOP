@@ -1,0 +1,8 @@
+{
+  "appId": "br.com.horadaagua",
+  "appName": "Hora da Água",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#1479E8" }
+  }
+}

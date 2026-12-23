@@ -114,6 +114,7 @@ function startTimer() {
   state.nextDue = Date.now() + intervalMs;
   state.running = true;
   save();
+  scheduleNative();
   toggleButton.textContent = "Pausar";
   statusEl.textContent = "Lembrete ativo. Você consegue!";
   requestWakeLock();
@@ -123,6 +124,7 @@ function startTimer() {
 function pauseTimer() {
   state.running = false;
   save();
+  scheduleNative();
   toggleButton.textContent = "Começar";
   statusEl.textContent = "O lembrete está pausado.";
   releaseWakeLock();
@@ -151,6 +153,7 @@ function playChime() {
 }
 
 async function showNotification() {
+  if (window.Capacitor?.isNativePlatform?.()) return;
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const options = {
     body: "Faça uma pausa e tome alguns goles. 💧",
@@ -189,6 +192,7 @@ function registerDrink() {
     statusEl.textContent = "Boa! Copo registrado.";
   }
   save();
+  scheduleNative();
   renderDrinks();
   updateDisplay();
 }
@@ -202,6 +206,7 @@ $("snoozeButton").addEventListener("click", () => {
   if (state.running) {
     state.nextDue = Date.now() + 5 * 60 * 1000;
     save();
+    scheduleNative();
     statusEl.textContent = "Tudo bem — vou lembrar você em 5 minutos.";
     updateDisplay();
   }
@@ -212,13 +217,57 @@ $("snoozeButton").addEventListener("click", () => {
     readSettings();
     if (state.running) state.nextDue = Date.now() + intervalMs;
     save();
+    scheduleNative();
     renderDrinks();
     updateDisplay();
     statusEl.textContent = state.running ? "Configuração atualizada." : "Configuração atualizada. Comece quando quiser.";
   });
 });
 
+
+/* ---------- Android nativo (Capacitor): lembretes agendados no sistema ---------- */
+const LN = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins.LocalNotifications : null;
+
+async function scheduleNative() {
+  if (!LN) return;
+  try {
+    await LN.cancel({ notifications: (await LN.getPending()).notifications });
+    if (!state.running) return;
+    const list = [];
+    const limit = Date.now() + 72 * 3600 * 1000;
+    let t = state.nextDue;
+    while (t < limit && list.length < 120) {
+      const h = new Date(t).getHours();
+      if (t > Date.now() && h >= state.start && h < state.end) {
+        list.push({
+          id: list.length + 1,
+          title: "Hora da Água 💧",
+          body: "Faça uma pausa e tome alguns goles.",
+          schedule: { at: new Date(t), allowWhileIdle: true },
+          smallIcon: "ic_stat_icon"
+        });
+      }
+      t += intervalMs;
+    }
+    if (list.length) await LN.schedule({ notifications: list });
+  } catch { /* sem permissão ou erro: o timer na tela continua */ }
+}
+
+async function setupNative() {
+  if (!LN) return;
+  try {
+    const perm = await LN.requestPermissions();
+    if (perm.display === "granted") {
+      notificationStatus.textContent = "Notificações ativadas";
+      notificationButton.textContent = "Testar";
+    }
+    await LN.createChannel?.({ id: "agua", name: "Lembretes de água", importance: 5, vibration: true });
+  } catch { /* ignora */ }
+  scheduleNative();
+}
+
 function refreshNotificationUi() {
+  if (LN) return;
   if (!("Notification" in window)) {
     notificationStatus.textContent = "Notificações indisponíveis neste navegador";
     notificationButton.disabled = true;
@@ -231,6 +280,12 @@ function refreshNotificationUi() {
 }
 
 notificationButton.addEventListener("click", async () => {
+  if (LN) {
+    await LN.requestPermissions();
+    playChime();
+    LN.schedule({ notifications: [{ id: 999, title: "Hora da Água 💧", body: "Teste: as notificações estão funcionando.", schedule: { at: new Date(Date.now() + 2000) }, smallIcon: "ic_stat_icon" }] });
+    return;
+  }
   if (!("Notification" in window)) return;
   if (Notification.permission !== "granted") await Notification.requestPermission();
   refreshNotificationUi();
@@ -253,13 +308,14 @@ $("installButton").addEventListener("click", async () => {
 });
 window.addEventListener("appinstalled", () => $("installBox").classList.remove("show"));
 
+if (LN) { $("hint").textContent = "Os lembretes tocam mesmo com o app fechado."; }
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-if (isIos && !standalone) {
+if (!LN && isIos && !standalone) {
   $("hint").textContent = "No iPhone: toque em Compartilhar › “Adicionar à Tela de Início” para instalar. Mantenha o app aberto para receber lembretes.";
 }
 
-if ("serviceWorker" in navigator) {
+if (!LN && "serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 
@@ -267,6 +323,7 @@ function tick() {
   if (state.running && Date.now() >= state.nextDue) {
     state.nextDue = Date.now() + intervalMs;
     save();
+    scheduleNative();
     if (inActiveHours()) remind();
     else statusEl.textContent = "Fora do horário de lembretes (" + state.start + "h–" + state.end + "h).";
   }
@@ -295,5 +352,6 @@ if (state.running) {
   statusEl.textContent = "Lembrete ativo. Você consegue!";
   requestWakeLock();
 }
+setupNative();
 setInterval(tick, 250);
 updateDisplay();
