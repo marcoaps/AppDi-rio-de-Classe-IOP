@@ -8,9 +8,9 @@
     "apk": "npm run sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/cli": "^9.2.1",
-    "@capacitor/core": "^9.2.1",
-    "@capacitor/local-notifications": "^9.0.1"
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/local-notifications": "^8.3.2"
   }
 }
