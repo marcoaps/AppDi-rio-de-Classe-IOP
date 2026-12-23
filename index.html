@@ -111,6 +111,17 @@
     .goal-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #42c6ff, #1479e8); transition: width .3s ease; }
     .hint { margin: 14px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
     .apk { display: block; margin-top: 16px; text-decoration: none; line-height: 28px; }
+    .next-dose { color: var(--blue-dark); font-size: .82rem; font-weight: 700; }
+    .period { margin: 14px 0 6px; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .period:first-child { margin-top: 0; }
+    .dose { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 6px; border: 1px solid #e0edf8; border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; text-align: left; }
+    .dose .t { font-weight: 750; font-variant-numeric: tabular-nums; }
+    .dose .ml { color: var(--muted); font-size: .85rem; }
+    .dose .mark { margin-left: auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #c5dcef; color: transparent; font-size: .8rem; }
+    .dose.taken { background: #eefaf2; border-color: #bfe6cc; }
+    .dose.taken .mark { background: #27a060; border-color: #27a060; color: #fff; }
+    .dose.late { border-color: #f2b55c; background: #fff8ec; }
+    .dose.next { border-color: var(--blue); box-shadow: 0 0 0 2px #1479e822; }
     .install { display: none; margin-top: 14px; }
     .install.show { display: block; }
     .overlay {
@@ -151,54 +162,33 @@
     </div>
 
     <h1>Cuide de você, um gole de cada vez.</h1>
-    <p class="subtitle">Vamos criar uma pausa para você se hidratar ao longo do dia.</p>
+    <p class="subtitle">Seus horários de água já estão programados.</p>
 
     <div class="timer-wrap" id="timerRing" role="img" aria-label="Tempo até o próximo lembrete">
       <div class="timer-content">
-        <span class="timer-label" id="timerLabel">Próximo lembrete</span>
-        <span id="timer">30:00</span>
+        <span class="timer-label" id="timerLabel">Próxima água</span>
+        <span id="nextDose" class="next-dose"></span>
+        <span id="timer">00:00</span>
       </div>
     </div>
 
     <div class="status" id="status" aria-live="polite">O lembrete está pausado.</div>
 
     <div class="controls">
-      <button class="btn primary" id="toggleButton" type="button">Começar</button>
-      <button class="btn secondary" id="drinkButton" type="button">Já tomei água</button>
+      <button class="btn primary" id="toggleButton" type="button">Pausar lembretes</button>
+      <button class="btn secondary" id="drinkButton" type="button">Já tomei</button>
     </div>
 
-    <section class="settings" aria-label="Configurações do lembrete">
-      <p class="settings-title">Seu intervalo</p>
-      <div class="setting-row">
-        <span class="setting-copy">Com que frequência quer receber um lembrete?</span>
-        <label class="interval-control">
-          <input id="intervalInput" type="number" inputmode="numeric" min="1" max="240" value="30" aria-label="Intervalo em minutos">
-          <span class="minutes">min</span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span class="setting-copy">Meta de copos por dia</span>
-        <label class="interval-control">
-          <input id="goalInput" type="number" inputmode="numeric" min="1" max="30" value="8" aria-label="Meta de copos por dia">
-          <span class="minutes">copos</span>
-        </label>
-      </div>
-      <div class="setting-row">
-        <span class="setting-copy">Lembrar apenas entre</span>
-        <label class="interval-control">
-          <input id="startInput" type="number" inputmode="numeric" min="0" max="23" value="7" aria-label="Hora inicial">
-          <span class="minutes">h e</span>
-          <input id="endInput" type="number" inputmode="numeric" min="1" max="24" value="22" aria-label="Hora final">
-          <span class="minutes">h</span>
-        </label>
-      </div>
+    <section class="settings" aria-label="Cronograma de hoje">
+      <p class="settings-title">Cronograma de hoje</p>
+      <div id="schedule"></div>
       <div class="notification-row">
         <span id="notificationStatus">Notificações do celular</span>
         <button class="small-btn" id="notificationButton" type="button">Ativar</button>
       </div>
     </section>
 
-    <p class="counter">Copos hoje: <strong id="drinkCount">0</strong> de <strong id="goalCount">8</strong></p>
+    <p class="counter">Hoje: <strong id="drinkCount">0</strong> de <strong id="goalCount">2500</strong> ml</p>
     <div class="goal-bar" aria-hidden="true"><i id="goalFill"></i></div>
 
     <div class="install" id="installBox">
@@ -212,7 +202,7 @@
     <div class="reminder">
       <div class="glass" aria-hidden="true">💧</div>
       <h2 id="reminderTitle">Hora de beber água!</h2>
-      <p>Faça uma pausa e tome alguns goles. Seu corpo agradece.</p>
+      <p id="reminderText">Faça uma pausa e tome alguns goles. Seu corpo agradece.</p>
       <button class="btn primary wide" id="reminderDrink" type="button">Já tomei água</button>
       <button class="btn secondary wide" id="snoozeButton" type="button">Lembrar em 5 minutos</button>
     </div>
