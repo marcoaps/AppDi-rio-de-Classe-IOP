@@ -3,6 +3,8 @@ on:
   push:
     branches: ["**"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -19,3 +21,10 @@ jobs:
         with:
           name: hora-da-agua-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar APK em link direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk hora-da-agua.apk
+          gh release delete apk-atual --cleanup-tag --yes || true
+          gh release create apk-atual hora-da-agua.apk --target "$GITHUB_SHA" --title "Hora da Água (APK)" --notes "Baixe o arquivo hora-da-agua.apk e instale no Android."
