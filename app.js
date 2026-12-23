@@ -195,7 +195,7 @@ window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); inst
 $("installButton").addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $("installBox").classList.remove("show"); });
 window.addEventListener("appinstalled", () => $("installBox").classList.remove("show"));
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-if (LN || standalone) $("apkLink").hidden = true;
+if (LN) $("apkLink").hidden = true;
 if (LN) $("hint").textContent = "Os lembretes tocam mesmo com o app fechado.";
 else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $("hint").textContent = "No iPhone: toque em Compartilhar › “Adicionar à Tela de Início”. Mantenha o app aberto para receber lembretes.";
 
