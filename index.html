@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hora da Água</title>
+  <meta name="theme-color" content="#1479e8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hora da Água">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #1479e8;
+      --blue-dark: #0758bd;
+      --ink: #17324d;
+      --muted: #71839a;
+      --pale: #edf7ff;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: max(28px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 14%, #d5f3ff 0, transparent 35%),
+        radial-gradient(ellipse at 90% 88%, #dceaff 0, transparent 38%),
+        #f5faff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    .app {
+      width: min(100%, 440px);
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 28px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 24px 70px rgba(34, 89, 142, .13);
+      text-align: center;
+    }
+    .brand {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 26px; font-weight: 750; letter-spacing: -.03em; font-size: 1.15rem;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 13px; color: white;
+      background: linear-gradient(145deg, #42c6ff, #1479e8);
+      box-shadow: 0 7px 16px #1479e833;
+    }
+    .brand-icon svg { width: 22px; height: 22px; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 7vw, 2.35rem); letter-spacing: -.055em; }
+    .subtitle { margin: 9px 0 26px; color: var(--muted); font-size: .97rem; line-height: 1.5; }
+    .timer-wrap {
+      width: 210px; height: 210px; margin: 0 auto 24px;
+      display: grid; place-items: center; border-radius: 50%;
+      background: conic-gradient(var(--blue) var(--progress, 0%), #e5f1fb 0);
+      transition: background .25s ease; position: relative;
+    }
+    .timer-wrap::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #fff; }
+    .timer-content { z-index: 1; display: grid; gap: 4px; }
+    .timer-label { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    #timer { font-size: 2.8rem; font-weight: 780; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .status { min-height: 24px; color: var(--muted); font-size: .9rem; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin: 22px 0 24px; }
+    .btn {
+      min-height: 52px; padding: 12px 16px; border: 0; border-radius: 15px; cursor: pointer;
+      font-weight: 720; transition: transform .15s ease, filter .15s ease, background .15s ease;
+    }
+    .btn:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible, input:focus-visible, select:focus-visible, .small-btn:focus-visible {
+      outline: 3px solid #82c6ff; outline-offset: 3px;
+    }
+    .primary { color: white; background: var(--blue); }
+    .secondary { color: var(--blue-dark); background: #eaf5ff; }
+    .wide { width: 100%; }
+    .settings { padding: 18px; border-radius: 18px; background: #f5faff; text-align: left; }
+    .settings-title { margin: 0 0 13px; font-size: .9rem; font-weight: 750; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .setting-row + .setting-row { margin-top: 13px; }
+    .setting-copy { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+    .interval-control { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    input[type="number"] {
+      width: 68px; padding: 10px 8px; border: 1px solid #d8e8f7; border-radius: 10px;
+      background: white; color: var(--ink); text-align: center;
+    }
+    .minutes { color: var(--muted); font-size: .82rem; }
+    .notification-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 15px; padding-top: 14px; border-top: 1px solid #e4eef7;
+    }
+    .notification-row span { color: var(--muted); font-size: .84rem; }
+    .small-btn {
+      padding: 9px 12px; border: 1px solid #d7e9f8; border-radius: 10px; color: var(--blue-dark);
+      background: #fff; cursor: pointer; font-size: .78rem; font-weight: 700; white-space: nowrap;
+    }
+    .counter { margin-top: 20px; color: var(--muted); font-size: .88rem; }
+    .counter strong { color: var(--ink); }
+    .goal-bar { height: 8px; margin: 10px auto 0; max-width: 260px; border-radius: 99px; background: #e5f1fb; overflow: hidden; }
+    .goal-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #42c6ff, #1479e8); transition: width .3s ease; }
+    .hint { margin: 14px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+    .install { display: none; margin-top: 14px; }
+    .install.show { display: block; }
+    .overlay {
+      position: fixed; inset: 0; z-index: 5; display: none; place-items: center; padding: 18px;
+      background: rgba(15, 39, 65, .42); backdrop-filter: blur(5px);
+    }
+    .overlay.show { display: grid; }
+    .reminder {
+      width: min(100%, 370px); padding: 30px; border-radius: 25px; background: white;
+      box-shadow: 0 24px 70px rgba(0,0,0,.2); text-align: center; animation: pop .25s ease-out;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .glass { width: 70px; height: 70px; margin: 0 auto 15px; display: grid; place-items: center; border-radius: 23px; color: var(--blue); background: var(--pale); font-size: 2.2rem; }
+    .reminder h2 { margin: 0; letter-spacing: -.04em; font-size: 1.7rem; }
+    .reminder p { margin: 9px 0 21px; color: var(--muted); line-height: 1.5; }
+    .reminder .btn + .btn { margin-top: 9px; }
+    @media (max-width: 380px) {
+      .app { padding: 23px 18px; }
+      .timer-wrap { width: 185px; height: 185px; }
+      .setting-row { align-items: flex-start; flex-direction: column; }
+      .interval-control { align-self: flex-end; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.8S5.8 10 5.8 14.8a6.2 6.2 0 0 0 12.4 0C18.2 10 12 2.8 12 2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.1 15.2a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      Hora da Água
+    </div>
+
+    <h1>Cuide de você, um gole de cada vez.</h1>
+    <p class="subtitle">Vamos criar uma pausa para você se hidratar ao longo do dia.</p>
+
+    <div class="timer-wrap" id="timerRing" role="img" aria-label="Tempo até o próximo lembrete">
+      <div class="timer-content">
+        <span class="timer-label" id="timerLabel">Próximo lembrete</span>
+        <span id="timer">30:00</span>
+      </div>
+    </div>
+
+    <div class="status" id="status" aria-live="polite">O lembrete está pausado.</div>
+
+    <div class="controls">
+      <button class="btn primary" id="toggleButton" type="button">Começar</button>
+      <button class="btn secondary" id="drinkButton" type="button">Já tomei água</button>
+    </div>
+
+    <section class="settings" aria-label="Configurações do lembrete">
+      <p class="settings-title">Seu intervalo</p>
+      <div class="setting-row">
+        <span class="setting-copy">Com que frequência quer receber um lembrete?</span>
+        <label class="interval-control">
+          <input id="intervalInput" type="number" inputmode="numeric" min="1" max="240" value="30" aria-label="Intervalo em minutos">
+          <span class="minutes">min</span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-copy">Meta de copos por dia</span>
+        <label class="interval-control">
+          <input id="goalInput" type="number" inputmode="numeric" min="1" max="30" value="8" aria-label="Meta de copos por dia">
+          <span class="minutes">copos</span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-copy">Lembrar apenas entre</span>
+        <label class="interval-control">
+          <input id="startInput" type="number" inputmode="numeric" min="0" max="23" value="7" aria-label="Hora inicial">
+          <span class="minutes">h e</span>
+          <input id="endInput" type="number" inputmode="numeric" min="1" max="24" value="22" aria-label="Hora final">
+          <span class="minutes">h</span>
+        </label>
+      </div>
+      <div class="notification-row">
+        <span id="notificationStatus">Notificações do celular</span>
+        <button class="small-btn" id="notificationButton" type="button">Ativar</button>
+      </div>
+    </section>
+
+    <p class="counter">Copos hoje: <strong id="drinkCount">0</strong> de <strong id="goalCount">8</strong></p>
+    <div class="goal-bar" aria-hidden="true"><i id="goalFill"></i></div>
+
+    <div class="install" id="installBox">
+      <button class="small-btn" id="installButton" type="button">Instalar app no celular</button>
+    </div>
+    <p class="hint" id="hint">Dica: mantenha o app aberto (tela ligada) para receber os lembretes no horário.</p>
+  </main>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+    <div class="reminder">
+      <div class="glass" aria-hidden="true">💧</div>
+      <h2 id="reminderTitle">Hora de beber água!</h2>
+      <p>Faça uma pausa e tome alguns goles. Seu corpo agradece.</p>
+      <button class="btn primary wide" id="reminderDrink" type="button">Já tomei água</button>
+      <button class="btn secondary wide" id="snoozeButton" type="button">Lembrar em 5 minutos</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
