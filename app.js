@@ -173,7 +173,7 @@ async function showNotification() {
 function remind() {
   overlay.classList.add("show");
   statusEl.textContent = "Seu lembrete chegou: hora de se hidratar!";
-  playChime();
+  if (!LN) playChime();
   if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
   showNotification();
 }
@@ -244,7 +244,8 @@ async function scheduleNative() {
           title: "Hora da Água 💧",
           body: "Faça uma pausa e tome alguns goles.",
           schedule: { at: new Date(t), allowWhileIdle: true },
-          smallIcon: "ic_stat_icon"
+          smallIcon: "ic_stat_icon",
+          channelId: "agua-padrao"
         });
       }
       t += intervalMs;
@@ -261,7 +262,7 @@ async function setupNative() {
       notificationStatus.textContent = "Notificações ativadas";
       notificationButton.textContent = "Testar";
     }
-    await LN.createChannel?.({ id: "agua", name: "Lembretes de água", importance: 5, vibration: true });
+    await LN.createChannel?.({ id: "agua-padrao", name: "Lembretes de água", description: "Avisos para beber água", importance: 5, vibration: true });
   } catch { /* ignora */ }
   scheduleNative();
 }
@@ -282,8 +283,7 @@ function refreshNotificationUi() {
 notificationButton.addEventListener("click", async () => {
   if (LN) {
     await LN.requestPermissions();
-    playChime();
-    LN.schedule({ notifications: [{ id: 999, title: "Hora da Água 💧", body: "Teste: as notificações estão funcionando.", schedule: { at: new Date(Date.now() + 2000) }, smallIcon: "ic_stat_icon" }] });
+    LN.schedule({ notifications: [{ id: 999, title: "Hora da Água 💧", body: "Teste: as notificações estão funcionando.", schedule: { at: new Date(Date.now() + 2000) }, smallIcon: "ic_stat_icon", channelId: "agua-padrao" }] });
     return;
   }
   if (!("Notification" in window)) return;
