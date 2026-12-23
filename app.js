@@ -308,7 +308,9 @@ $("installButton").addEventListener("click", async () => {
 });
 window.addEventListener("appinstalled", () => $("installBox").classList.remove("show"));
 
+if (LN || standaloneApp()) $("apkLink").hidden = true;
 if (LN) { $("hint").textContent = "Os lembretes tocam mesmo com o app fechado."; }
+function standaloneApp() { return window.matchMedia("(display-mode: standalone)").matches; }
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (!LN && isIos && !standalone) {

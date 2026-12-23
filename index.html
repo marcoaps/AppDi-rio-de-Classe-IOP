@@ -110,6 +110,7 @@
     .goal-bar { height: 8px; margin: 10px auto 0; max-width: 260px; border-radius: 99px; background: #e5f1fb; overflow: hidden; }
     .goal-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #42c6ff, #1479e8); transition: width .3s ease; }
     .hint { margin: 14px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+    .apk { display: block; margin-top: 16px; text-decoration: none; line-height: 28px; }
     .install { display: none; margin-top: 14px; }
     .install.show { display: block; }
     .overlay {
@@ -203,7 +204,8 @@
     <div class="install" id="installBox">
       <button class="small-btn" id="installButton" type="button">Instalar app no celular</button>
     </div>
-    <p class="hint" id="hint">Dica: mantenha o app aberto (tela ligada) para receber os lembretes no horário.</p>
+    <a class="btn primary wide apk" id="apkLink" href="https://github.com/marcoaps/AppDi-rio-de-Classe-IOP/releases/download/apk-atual/hora-da-agua.apk" download>Baixar app Android (APK)</a>
+    <p class="hint" id="hint">Para receber lembretes com o app fechado, instale o app Android acima.</p>
   </main>
 
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
